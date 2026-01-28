@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.db
+appsettings.Development.json
+appsettings.Production.json
+.env
+packages/
+node_modules/
+.DS_Store

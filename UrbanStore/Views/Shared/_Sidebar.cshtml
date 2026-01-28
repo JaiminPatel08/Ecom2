@@ -1,0 +1,62 @@
+<div class="admin-sidebar d-flex flex-column flex-shrink-0 p-4 bg-white border-end"
+     style="width:260px; min-height:100vh;">
+
+    <!-- Brand -->
+    <a asp-controller="Home" asp-action="Index"
+       class="d-flex align-items-center mb-4 text-decoration-none">
+        <i class="bi bi-hexagon-fill fs-4 text-primary me-2"></i>
+        <span class="fs-4 fw-bold text-primary">Hello Admin</span>
+    </a>
+
+    <span class="text-uppercase small text-muted fw-bold mb-3">Menu</span>
+
+    <!-- Navigation -->
+    <ul class="nav nav-pills flex-column mb-auto">
+
+        <li class="nav-item">
+            <a asp-controller="Admin" asp-action="Dashboard"
+               class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="bi bi-grid-1x2 me-2"></i> Dashboard
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Admin" asp-action="Products"
+               class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Products" ? "active" : "")">
+                <i class="bi bi-box-seam me-2"></i> Products
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Admin" asp-action="Orders"
+               class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "active" : "")">
+                <i class="bi bi-cart me-2"></i> Orders
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Admin" asp-action="Users"
+               class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")">
+                <i class="bi bi-people me-2"></i> Users
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- User Info -->
+    <div class="border-top pt-4 mt-auto">
+        <div class="d-flex align-items-center">
+            <img src="https://github.com/mdo.png"
+                 class="rounded-circle me-2"
+                 width="40" height="40" />
+            <div>
+                <div class="fw-bold">Admin User</div>
+                <a asp-controller="Account" asp-action="Logout"
+                   class="text-muted text-decoration-none small">
+                    Sign out
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

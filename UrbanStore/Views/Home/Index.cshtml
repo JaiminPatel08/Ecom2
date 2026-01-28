@@ -1,0 +1,99 @@
+﻿@model IEnumerable<UrbanStore.Models.Product>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Hero Section -->
+<section class="hero-section pt-5 mt-5">
+    <div class="container pt-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 order-lg-1 order-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2 rounded-pill">
+                    New Collection 2024
+                </span>
+                <h1 class="display-3 fw-bold mb-4 text-tight">
+                    Elevate Your <br>Everyday Life.
+                </h1>
+                <p class="lead text-muted mb-5">
+                    Curated minimalist essentials for the modern workspace and home.
+                </p>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-primary btn-lg px-5 shadow-lg">
+                        Shop Now
+                    </a>
+                    <a href="#featured" class="btn btn-outline-secondary btn-lg px-4 border-0">
+                        Explore <i class="bi bi-arrow-down ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6 order-lg-2 order-1">
+                <img src="~/img/hero-banner.png"
+     class="img-fluid rounded-4 shadow-lg w-100"
+     alt="Workspace">
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Grid Section -->
+<section class="py-5 my-5" id="featured">
+    <div class="container">
+        <h2 class="fw-bold mb-4">Weekly Bestsellers</h2>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var product in Model)
+                {
+                    <div class="col">
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@product.ProductId" class="text-decoration-none text-dark">
+                            <div class="card h-100 product-card border-0 bg-white shadow-sm">
+                                <img src="~/@product.MainImageUrl"
+                                     class="img-fluid rounded-3"
+                                     alt="@product.ProductName"
+                                     style="height: 200px; object-fit: cover; width: 100%;">
+                                <div class="card-body">
+                                    <h5 class="card-title text-truncate">@product.ProductName</h5>
+                                    <p class="fw-bold text-primary">$@product.Price</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                 <div class="col-12 text-center text-muted">
+                     <p>No featured products available at the moment.</p>
+                 </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <i class="bi bi-box-seam text-primary display-6"></i>
+                <h6 class="fw-bold mt-2">Free Shipping</h6>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-shield-lock text-primary display-6"></i>
+                <h6 class="fw-bold mt-2">Secure Payment</h6>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-arrow-repeat text-primary display-6"></i>
+                <h6 class="fw-bold mt-2">Easy Returns</h6>
+            </div>
+            <div class="col-md-3">
+                <i class="bi bi-headset text-primary display-6"></i>
+                <h6 class="fw-bold mt-2">24/7 Support</h6>
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,130 @@
+@model UrbanStore.Models.ShopViewModel
+
+@{
+    ViewData["Title"] = "Shop";
+}
+
+
+<!-- Breadcrumb & Header -->
+<div class="container py-4 mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2 text-muted small">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index"
+                   class="text-decoration-none text-muted">Home</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Shop</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-end">
+        <h1 class="display-6 fw-bold mb-0">All Product</h1>
+        <p class="text-muted mb-1">Showing @(Model.Products?.Count ?? 0) results</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section class="pb-5">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm bg-white sticky-top"
+                     style="top: 100px; z-index: 1000;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Filters</h5>
+
+                        <h6 class="fw-bold small text-uppercase text-muted">Categories</h6>
+                        <form method="get" asp-action="Index" asp-controller="Product">
+                            <div class="d-grid gap-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="categoryId" id="cat_all" value="" @(Model.SelectedCategoryId == null ? "checked" : "") onchange="this.form.submit()">
+                                    <label class="form-check-label" for="cat_all">
+                                        All Categories
+                                    </label>
+                                </div>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="categoryId" id="cat_@cat.CategoryId" value="@cat.CategoryId" @(Model.SelectedCategoryId == cat.CategoryId ? "checked" : "") onchange="this.form.submit()">
+                                        <label class="form-check-label" for="cat_@cat.CategoryId">
+                                            @cat.CategoryName
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                            <noscript>
+                                <button type="submit" class="btn btn-primary btn-sm mt-3 w-100">Apply Filter</button>
+                            </noscript>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="col-lg-9">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    @if (Model.Products != null && Model.Products.Any())
+                    {
+                        @foreach (var item in Model.Products)
+                        {
+                            <div class="col">
+                                <div class="card h-100 product-card border-0 bg-white">
+                                    <div class="product-img-wrapper rounded-3">
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId">
+                                            <img src="~/@item.MainImageUrl"
+                                                 class="img-fluid"
+                                                 alt="@item.ProductName">
+                                        </a>
+                                        <button class="btn btn-light rounded-circle shadow-sm product-action-btn header-btn">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                    <div class="card-body px-0">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <small class="text-muted">@item.Category?.CategoryName</small>
+                                            <small class="text-warning"><i class="bi bi-star-fill"></i> N/A</small>
+                                        </div>
+                                        <h5 class="fw-bold text-truncate mb-1">@item.ProductName</h5>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold fs-5 text-primary">$@item.Price</span>
+                                            <a asp-controller="Cart" asp-action="Add" 
+                                               asp-route-id="@item.ProductId" 
+                                               asp-route-name="@item.ProductName" 
+                                               asp-route-price="@item.Price" 
+                                               asp-route-image="@item.MainImageUrl"
+                                               class="btn btn-primary btn-sm rounded-pill opacity-0 product-hover-btn">Add</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-5">
+                            <h4 class="text-muted">No products found in this category.</h4>
+                            <a asp-action="Index" class="btn btn-outline-primary mt-3">View All Products</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .product-card:hover .product-hover-btn {
+        opacity: 1 !important;
+    }
+
+    .header-btn {
+        opacity: 0;
+        transition: 0.2s;
+    }
+
+    .product-card:hover .header-btn {
+        opacity: 1;
+    }
+</style>

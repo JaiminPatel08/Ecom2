@@ -1,0 +1,278 @@
+@model UrbanStore.Models.AddProductViewModel
+
+@{
+    ViewData["Title"] = "Add New Product";
+    var categories = ViewBag.Categories as List<UrbanStore.Models.Category>;
+}
+
+<style>
+    .upload-zone {
+        border: 2px dashed #e5e7eb;
+        border-radius: 12px;
+        padding: 40px 20px;
+        cursor: pointer;
+        background-color: #f8f9fa;
+        transition: all 0.2s ease;
+    }
+    .upload-zone:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+    }
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+    <div>
+        <h2 class="h3 fw-bold mb-0">Create Product</h2>
+        <p class="text-muted small mb-0">Add a new item to your inventory</p>
+    </div>
+    <div>
+        <a asp-action="Products" class="btn btn-outline-secondary">
+            Cancel
+        </a>
+    </div>
+</div>
+
+<form asp-action="CreateProduct" method="post" enctype="multipart/form-data" id="createProductForm">
+    <div class="row g-4">
+        <!-- LEFT COLUMN: Main Content -->
+        <div class="col-lg-8">
+            
+            <!-- Basic Information -->
+            <div class="card rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Basic Information</h5>
+                    
+                    <div class="mb-3">
+                        <label asp-for="ProductName" class="form-label text-muted small fw-bold text-uppercase">Product Title <span class="text-danger">*</span></label>
+                        <input asp-for="ProductName" class="form-control form-control-lg" placeholder="e.g. Nike Air Max 90" />
+                        <span asp-validation-for="ProductName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="Description" class="form-label text-muted small fw-bold text-uppercase">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="6" placeholder="Write a detailed description..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing & Inventory -->
+            <div class="card rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Stock & Pricing</h5>
+                    
+                    <div class="mb-4">
+                         <label class="form-label text-muted small fw-bold text-uppercase">Product Type</label>
+                         <div>
+                             <div class="form-check form-check-inline">
+                                 <input class="form-check-input" type="radio" name="productType" id="typeSingle" checked>
+                                 <label class="form-check-label" for="typeSingle">Single Product</label>
+                             </div>
+                             <div class="form-check form-check-inline">
+                                 <input class="form-check-input" type="radio" name="productType" id="typeVariable" disabled>
+                                 <label class="form-check-label text-muted" for="typeVariable">Variable Product (Coming Soon)</label>
+                             </div>
+                         </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StockQuantity" class="form-label text-muted small fw-bold text-uppercase">Stock <span class="text-danger">*</span></label>
+                        <input asp-for="StockQuantity" class="form-control" placeholder="0" />
+                        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label asp-for="Price" class="form-label text-muted small fw-bold text-uppercase">Base Price ($) <span class="text-danger">*</span></label>
+                            <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                             <!-- Placeholder for future Discount Price -->
+                             <label class="form-label text-muted small fw-bold text-uppercase">Discount Price</label>
+                             <input type="text" class="form-control bg-light" placeholder="Optional" disabled />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attributes -->
+            <div class="card rounded-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Attributes</h5>
+                    <p class="text-muted small mb-4">Add technical specs (e.g., Color, Size, Material).</p>
+
+                    <div id="attributeContainer">
+                        <!-- Dynamic Rows -->
+                    </div>
+
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-3" id="addSpecBtn">
+                        <i class="bi bi-plus-lg"></i> Add Attribute
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Sidebar -->
+        <div class="col-lg-4">
+            
+            <!-- Organization -->
+             <div class="card rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Organization</h5>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Brand" class="form-label text-muted small fw-bold text-uppercase">Brand</label>
+                        <input asp-for="Brand" class="form-control" placeholder="Select Brand..." />
+                        <span asp-validation-for="Brand" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label text-muted small fw-bold text-uppercase">Category <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            @if (categories != null)
+                            {
+                                foreach (var cat in categories)
+                                {
+                                    <option value="@cat.CategoryId">@cat.CategoryName</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-check form-switch mt-3">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" checked="checked" />
+                        <label asp-for="IsActive" class="form-check-label fw-bold">Active / Published</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Images -->
+            <div class="card rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Product Images</h5>
+                    <div class="upload-zone text-center mb-3" onclick="document.getElementById('ImageFiles').click()">
+                        <div class="mb-2">
+                             <i class="bi bi-cloud-arrow-up display-4 text-primary opacity-50"></i>
+                        </div>
+                        <span class="text-primary fw-bold">Click to Upload</span>
+                        <div class="small text-muted mt-1">First image will be Main thumbnail</div>
+                        <input asp-for="ImageFiles" type="file" multiple class="d-none" accept="image/*" />
+                    </div>
+                    <span asp-validation-for="ImageFiles" class="text-danger d-block text-center mb-2"></span>
+
+                    <div id="imagePreview" class="d-flex flex-wrap gap-2 justify-content-center">
+                        <!-- JS Previews -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Action -->
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                    Save Product
+                </button>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Specifications Logic ---
+            const container = document.getElementById('attributeContainer');
+            const addBtn = document.getElementById('addSpecBtn');
+            let specIndex = 0;
+
+            function addRow(key = '', value = '') {
+                const row = document.createElement('div');
+                row.className = 'row g-2 mb-2 spec-row align-items-center';
+                row.innerHTML = `
+                    <div class="col-5">
+                        <input name="Specifications[${specIndex}].SpecKey" class="form-control form-control-sm" placeholder="Name (e.g. Color)" value="${key}" />
+                    </div>
+                    <div class="col-5">
+                        <input name="Specifications[${specIndex}].SpecValue" class="form-control form-control-sm" placeholder="Value (e.g. Red)" value="${value}" />
+                    </div>
+                    <div class="col-2">
+                        <button type="button" class="btn btn-light text-danger btn-sm w-100 border" onclick="this.closest('.spec-row').remove()">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+                specIndex++;
+            }
+            addBtn.addEventListener('click', () => addRow());
+            addRow(); // Default empty row
+
+            // --- Image Preview Logic ---
+            const imageInput = document.getElementById('ImageFiles');
+            const previewContainer = document.getElementById('imagePreview');
+            const dt = new DataTransfer();
+
+            imageInput.addEventListener('change', function(e) {
+                for(let i = 0; i < this.files.length; i++) {
+                     dt.items.add(this.files[i]);
+                }
+                this.files = dt.files;
+                renderPreviews();
+            });
+
+            function renderPreviews() {
+                previewContainer.innerHTML = '';
+                if (dt.files.length === 0) return;
+
+                Array.from(dt.files).forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                         const div = document.createElement('div');
+                         div.className = 'position-relative';
+                         div.innerHTML = `
+                            <img src="${e.target.result}" class="rounded border" style="width: 70px; height: 70px; object-fit: cover;">
+                            ${index === 0 ? '<span class="position-absolute top-0 start-0 badge bg-primary scale-75">Main</span>' : ''}
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 rounded-circle d-flex align-items-center justify-content-center" style="width:18px;height:18px;transform:translate(30%,-30%);" onclick="removeFile(${index})">
+                                <span style="font-size:10px;">&times;</span>
+                            </button>
+                         `;
+                         previewContainer.appendChild(div);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            window.removeFile = function(index) {
+                dt.items.remove(index);
+                imageInput.files = dt.files;
+                renderPreviews();
+            }
+            
+            // --- Submit Loader ---
+             const form = document.getElementById('createProductForm');
+             const submitBtn = document.getElementById('submitBtn');
+             form.addEventListener('submit', function() {
+                 if(form.checkValidity()) {
+                     setTimeout(() => {
+                         submitBtn.disabled = true;
+                         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+                     }, 50);
+                 }
+             });
+        });
+    </script>
+}

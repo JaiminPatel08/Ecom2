@@ -1,0 +1,263 @@
+@model UrbanStore.Models.Product
+
+@{
+    ViewData["Title"] = Model?.ProductName ?? "Product Details";
+}
+
+<!-- Main Product Content -->
+<section class="py-5 bg-light bg-opacity-10">
+    <div class="container pt-4">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-transparent p-0 m-0 text-muted small fw-medium">
+                <li class="breadcrumb-item">
+                    <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted hover-primary">Home</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Product" asp-action="Index" class="text-decoration-none text-muted hover-primary">Shop</a>
+                </li>
+                <li class="breadcrumb-item active text-dark" aria-current="page">
+                    @Model?.ProductName
+                </li>
+            </ol>
+        </nav>
+
+        @if (Model != null)
+        {
+            <div class="row g-5 align-items-start">
+                <!-- Product Images -->
+                <div class="col-lg-6 sticky-lg-top" style="top: 2rem; z-index: 1;">
+                    <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden position-relative bg-white">
+                        <span class="badge bg-danger position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill shadow-sm fw-normal">Sale -15%</span>
+                        <div class="p-5 d-flex align-items-center justify-content-center" style="min-height: 400px;">
+                            <img id="mainImage" src="~/@Model.MainImageUrl" class="img-fluid object-fit-contain" style="max-height: 350px;" alt="@Model.ProductName">
+                        </div>
+                    </div>
+
+                    <div class="row g-2">
+                        @if (Model.Images != null && Model.Images.Any())
+                        {
+                            <div class="col-3">
+                                <div class="card border-0 shadow-sm rounded-3 cursor-pointer overflow-hidden p-1 border-primary" onclick="document.getElementById('mainImage').src = this.querySelector('img').src">
+                                    <img src="~/@Model.MainImageUrl" class="img-fluid rounded-3" alt="@Model.ProductName" />
+                                </div>
+                            </div>
+                            @foreach (var img in Model.Images)
+                            {
+                                <div class="col-3">
+                                    <div class="card border-0 shadow-sm rounded-3 cursor-pointer overflow-hidden p-1" onclick="document.getElementById('mainImage').src = this.querySelector('img').src">
+                                        <img src="~/@img.ImageUrl" class="img-fluid rounded-3" alt="@Model.ProductName View" />
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="col-lg-6">
+                    <h1 class="fw-bold display-5 mb-2 text-dark">@Model.ProductName</h1>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="text-warning small me-2">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill text-muted opacity-25"></i>
+                        </div>
+                        <span class="text-muted small border-start ps-2 lh-1">4.8 (0 reviews)</span>
+                        <span class="badge bg-success bg-opacity-10 text-success ms-3 rounded-pill px-2 small"><i class="bi bi-check-circle-fill me-1"></i>In Stock</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="display-4 fw-bold text-dark" id="displayPrice">$@Model.Price</span>
+                        <div class="d-flex flex-column">
+                            <span class="text-decoration-line-through text-muted fs-5" id="originalPrice">$@(Model.Price * 1.2m)</span>
+                            <span class="text-danger fw-bold small" id="savingsAmount">Save $@(Model.Price * 0.2m)</span>
+                        </div>
+                    </div>
+
+                    <p class="text-muted fs-5 mb-5 lead">
+                        @(Model.Description ?? Model.Category?.Description ?? "No description available.")
+                    </p>
+
+                    <!-- Actions Card -->
+                    <div class="card border-0 bg-light rounded-4 mb-5">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-sm-row gap-3">
+                                <!-- Quantity -->
+                                <div class="input-group bg-white rounded-pill border shadow-sm" style="min-width: 140px; width: 140px;">
+                                    <button class="btn btn-link text-dark text-decoration-none border-0 px-3" type="button" onclick="updateQuantity(-1)"><i class="bi bi-dash"></i></button>
+                                    <input type="text" id="quantityInput" class="form-control bg-transparent border-0 text-center fw-bold p-0" value="1" readonly>
+                                    <button class="btn btn-link text-dark text-decoration-none border-0 px-3" type="button" onclick="updateQuantity(1)"><i class="bi bi-plus"></i></button>
+                                </div>
+                                
+                                <!-- Add to Cart -->
+                                <a asp-controller="Cart" asp-action="Add" 
+                                   asp-route-id="@Model.ProductId" 
+                                   asp-route-name="@Model.ProductName" 
+                                   asp-route-price="@Model.Price" 
+                                   asp-route-image="@Model.MainImageUrl"
+                                   asp-route-quantity="1"
+                                   id="addToCartBtn"
+                                   class="btn btn-primary btn-lg rounded-pill w-100 shadow fw-bold d-flex align-items-center justify-content-center gap-2">
+                                    <i class="bi bi-bag-plus fs-5"></i>
+                                    <span>Add to Cart</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Grid -->
+                    <div class="row g-4 border-top pt-4">
+                        <div class="col-4">
+                            <div class="text-center">
+                                <div class="mb-2 text-primary bg-primary bg-opacity-10 d-inline-flex p-3 rounded-circle">
+                                    <i class="bi bi-truck fs-4"></i>
+                                </div>
+                                <div class="fw-bold small">Free Delivery</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                             <div class="text-center">
+                                <div class="mb-2 text-primary bg-primary bg-opacity-10 d-inline-flex p-3 rounded-circle">
+                                    <i class="bi bi-shield-check fs-4"></i>
+                                </div>
+                                <div class="fw-bold small">2 Year Warranty</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                             <div class="text-center">
+                                <div class="mb-2 text-primary bg-primary bg-opacity-10 d-inline-flex p-3 rounded-circle">
+                                    <i class="bi bi-arrow-counterclockwise fs-4"></i>
+                                </div>
+                                <div class="fw-bold small">Easy Returns</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Section -->
+            <div class="row mt-5 pt-5">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-transparent border-0 pt-4 px-4">
+<style>
+    .nav-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        border-bottom: 3px solid transparent;
+        font-weight: bold;
+        padding-bottom: 1rem;
+    }
+    .nav-tabs .nav-link:hover {
+        color: #0d6efd;
+        border-color: transparent;
+    }
+    .nav-tabs .nav-link.active {
+        color: #0d6efd !important;
+        border-bottom: 3px solid #0d6efd !important;
+        background: transparent;
+    }
+</style>
+                            <ul class="nav nav-tabs border-bottom-0 gap-4" id="productTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active px-0" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button" role="tab" aria-controls="desc" aria-selected="true">Description</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link px-0" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab" aria-controls="specs" aria-selected="false">Specifications</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link px-0" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab" aria-controls="reviews" aria-selected="false">Reviews (0)</button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body p-4 p-md-5">
+                            <div class="tab-content" id="productTabContent">
+                                <div class="tab-pane fade show active" id="desc" role="tabpanel" aria-labelledby="desc-tab">
+                                    <h3 class="fw-bold mb-4">Product Description</h3>
+                                    <p class="text-muted mb-4">
+                                        @(Model.Description ?? Model.Category?.Description ?? "No description available for this product.")
+                                    </p>
+                                </div>
+                                <div class="tab-pane fade" id="specs" role="tabpanel" aria-labelledby="specs-tab">
+                                    @if(Model.Specifications != null && Model.Specifications.Count > 0)
+                                    {
+                                        <table class="table table-striped table-hover rounded-3 overflow-hidden">
+                                            <tbody>
+                                                @foreach(var spec in Model.Specifications)
+                                                {
+                                                    <tr>
+                                                        <th scope="row" class="text-muted w-25">@spec.SpecKey</th>
+                                                        <td>@spec.SpecValue</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">No specifications available.</p>
+                                    }
+                                </div>
+                                    <p class="text-muted">No reviews yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+             <div class="alert alert-warning text-center">
+                Product not found! <a asp-action="Index">Back to Shop</a>
+            </div>
+        }
+
+    </div>
+</section>
+
+@section Scripts {
+    @if (Model != null)
+    {
+        <script>
+            // Initialize base values
+            const unitPrice = @Model.Price;
+            
+            function updateQuantity(change) {
+                const qtyInput = document.getElementById('quantityInput');
+                let currentQty = parseInt(qtyInput.value);
+                let newQty = currentQty + change;
+                
+                if (newQty < 1) newQty = 1;
+                
+                qtyInput.value = newQty;
+                updateTotals(newQty);
+            }
+            
+            function updateTotals(qty) {
+                const displayPrice = document.getElementById('displayPrice');
+                const originalPrice = document.getElementById('originalPrice');
+                const savingsAmount = document.getElementById('savingsAmount');
+                const addToCartBtn = document.getElementById('addToCartBtn');
+                
+                const newTotal = unitPrice * qty;
+                const originalTotal = newTotal * 1.2;
+                const savings = originalTotal - newTotal;
+                
+                // Update text
+                displayPrice.innerText = '$' + newTotal.toFixed(2);
+                originalPrice.innerText = '$' + originalTotal.toFixed(2);
+                savingsAmount.innerText = 'Save $' + savings.toFixed(2);
+                
+                // Update Add to Cart Link
+                const url = new URL(addToCartBtn.href, window.location.origin);
+                url.searchParams.set('quantity', qty);
+                addToCartBtn.href = url.toString();
+            }
+        </script>
+    }
+}

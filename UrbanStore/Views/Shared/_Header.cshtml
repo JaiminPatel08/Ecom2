@@ -1,0 +1,100 @@
+<nav class="navbar navbar-expand-lg bg-white fixed-top shadow-sm border-bottom">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+            UrbanStore
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav ms-auto gap-4">
+                    @{
+                        var userRole = Context.Request.Cookies["Role"];
+                        var userName = Context.Request.Cookies["UserName"];
+                    }
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+
+                    @if (!string.IsNullOrEmpty(userRole) && userRole == "Admin")
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Admin
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Dashboard</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Admin" asp-action="Products">Manage Products</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Admin" asp-action="CreateProduct">Add Product</a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Product" asp-action="Index">Shop</a>
+                    </li>
+@using Newtonsoft.Json
+@using UrbanStore.Models
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                            Cart
+                            @{
+                                var cartCount = 0;
+                                var cartCookie = Context.Request.Cookies["Cart"];
+                                if (!string.IsNullOrEmpty(cartCookie))
+                                {
+                                    try 
+                                    {
+                                        var cartItems = JsonConvert.DeserializeObject<List<CartItem>>(cartCookie);
+                                        if(cartItems != null)
+                                        {
+                                            cartCount = cartItems.Sum(c => c.Quantity);
+                                        }
+                                    }
+                                    catch {}
+                                }
+                            }
+                            @if (cartCount > 0)
+                            {
+                                <span class="badge bg-primary ms-1">
+                                    @cartCount
+                                </span>
+                            }
+                        </a>
+                    </li>
+                    
+                    @if (!string.IsNullOrEmpty(userName))
+                    {
+                        <li class="nav-item d-flex align-items-center">
+                            <span class="text-muted small me-2">Hello, @userName</span>
+                            <a class="btn btn-sm btn-outline-danger" asp-controller="Account" asp-action="Logout">Logout</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Account" asp-action="Login">Login</a>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+
+    </div>
+</nav>

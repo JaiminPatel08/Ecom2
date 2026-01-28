@@ -1,0 +1,26 @@
+/* FIX vertical text bug */
+.card h3,
+.card span {
+    writing-mode: horizontal-tb !important;
+}
+
+/* Admin layout */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+}
+
+.admin-content {
+    flex-grow: 1;
+    padding: 2rem;
+}
+
+/* Prevent card collapse */
+.stat-card {
+    min-width: 220px;
+}
