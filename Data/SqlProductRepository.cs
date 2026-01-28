@@ -24,7 +24,7 @@ namespace UrbanStore.Data
                 .Include(p => p.Category)
                 .Include(p => p.Images)
                 .Include(p => p.Specifications)
-                .Where(p => p.IsActive && p.Category.IsActive); // REQUIREMENT: Fetch ONLY if Product AND Category are Active
+                .Where(p => p.IsActive && p.Category != null && p.Category.IsActive); // REQUIREMENT: Fetch ONLY if Product AND Category are Active
 
             // REQUIREMENT: Valid joins and Category filtering
             if (categoryId.HasValue)
@@ -65,7 +65,7 @@ namespace UrbanStore.Data
                 .Include(p => p.Category)
                 .Include(p => p.Images)
                 .Include(p => p.Specifications)
-                .FirstOrDefaultAsync(p => p.ProductId == id && p.IsActive && p.Category.IsActive); // Enforce Category Active
+                .FirstOrDefaultAsync(p => p.ProductId == id && p.IsActive && p.Category != null && p.Category.IsActive); // Enforce Category Active
             return ent is null ? null : ToModel(ent);
         }
 
@@ -248,7 +248,7 @@ namespace UrbanStore.Data
             
             var list = await _db.Products
                 .AsNoTracking()
-                .Where(p => p.IsActive && p.Category.IsActive) // Enforce Category Active
+                .Where(p => p.IsActive && p.Category != null && p.Category.IsActive) // Enforce Category Active
                 .OrderByDescending(p => p.CreatedAt) // Placeholder for "Best Selling"
                 .Take(count)
                 .Include(p => p.Category)
