@@ -7,8 +7,11 @@ obj/
 *.suo
 *.userprefs
 *.lock.json
+appsettings.Development.json
+
 # Windows
 Thumbs.db
 Desktop.ini
+
 # Logs
 *.log
