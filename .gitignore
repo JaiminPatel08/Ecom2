@@ -1,11 +1,14 @@
+# ASP.NET Core
 bin/
 obj/
 .vs/
+.vscode/
 *.user
-*.db
-appsettings.Development.json
-appsettings.Production.json
-.env
-packages/
-node_modules/
-.DS_Store
+*.suo
+*.userprefs
+*.lock.json
+# Windows
+Thumbs.db
+Desktop.ini
+# Logs
+*.log

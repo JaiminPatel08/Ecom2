@@ -54,6 +54,10 @@
                                      class="img-fluid rounded-3"
                                      alt="@product.ProductName"
                                      style="height: 200px; object-fit: cover; width: 100%;">
+                                @if (product.Stock == 0)
+                                {
+                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm">Out of Stock</span>
+                                }
                                 <div class="card-body">
                                     <h5 class="card-title text-truncate">@product.ProductName</h5>
                                     <p class="fw-bold text-primary">$@product.Price</p>

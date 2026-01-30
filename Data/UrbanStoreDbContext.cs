@@ -16,6 +16,7 @@ namespace UrbanStore.Data
         public DbSet<UserAddressEntity> UserAddresses { get; set; } = null!;
         public DbSet<ProductImageEntity> ProductImages { get; set; } = null!;
         public DbSet<ProductSpecificationEntity> ProductSpecifications { get; set; } = null!;
+        public DbSet<WeeklyBestSellerEntity> WeeklyBestSellers { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,6 +46,9 @@ namespace UrbanStore.Data
                 entity.Property(e => e.ProductName)
                       .IsRequired()
                       .HasMaxLength(200);
+
+                entity.Property(e => e.Price)
+                      .HasPrecision(10, 2);
 
                 entity.Property(e => e.IsActive)
                       .HasDefaultValue(true);
@@ -84,10 +88,25 @@ namespace UrbanStore.Data
                 entity.Property(e => e.SpecValue).IsRequired().HasMaxLength(500);
                 entity.Property(e => e.DisplayOrder).HasDefaultValue(0);
 
+
                 entity.HasOne(e => e.Product)
                       .WithMany(p => p.Specifications)
                       .HasForeignKey(e => e.ProductId)
                       .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<WeeklyBestSellerEntity>(entity =>
+            {
+                entity.ToTable("WeeklyBestSellers");
+                entity.HasKey(e => e.WeeklyBestSellerId);
+
+                entity.Property(e => e.IsActive).HasDefaultValue(true);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+
+                entity.HasOne(e => e.Product)
+                      .WithMany()
+                      .HasForeignKey(e => e.ProductId)
+                      .OnDelete(DeleteBehavior.Restrict); // No Cascade Delete
             });
         }
     }

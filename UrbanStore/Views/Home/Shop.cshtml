@@ -1,0 +1,113 @@
+@model List<UrbanStore.Models.Product>
+@{
+    ViewData["Title"] = "Shop All Products";
+    var categories = ViewBag.Categories as List<UrbanStore.Data.Entities.CategoryEntity>;
+    var currentCategory = ViewBag.CurrentCategory as string;
+    var currentSort = ViewBag.CurrentSort as string;
+    var currentSearch = ViewBag.CurrentSearch as string;
+}
+
+<div class="container py-5">
+    <!-- Header & Search -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold mb-0">Shop</h2>
+            <p class="text-muted">Explore our latest collection</p>
+        </div>
+        <div class="col-md-6">
+            <form method="get" class="d-flex gap-2">
+                <input type="hidden" name="category" value="@currentCategory" />
+                <input type="hidden" name="sort" value="@currentSort" />
+                <input type="text" name="search" class="form-control" placeholder="Search products..." value="@currentSearch">
+                <button type="submit" class="btn btn-dark"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Filters</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Categories</h6>
+                    <div class="list-group list-group-flush">
+                        <a asp-action="Shop" asp-route-category="" 
+                           class="list-group-item list-group-item-action border-0 px-0 @(string.IsNullOrEmpty(currentCategory) ? "fw-bold text-primary" : "")">
+                            All Products
+                        </a>
+                        @if (categories != null)
+                        {
+                            @foreach (var c in categories)
+                            {
+                                <a asp-action="Shop" asp-route-category="@c.CategoryName" 
+                                   class="list-group-item list-group-item-action border-0 px-0 @(currentCategory == c.CategoryName ? "fw-bold text-primary" : "")">
+                                    @c.CategoryName
+                                </a>
+                            }
+                        }
+                    </div>
+
+                    <h6 class="fw-bold mt-4 mb-3">Sort By</h6>
+                    <form method="get">
+                        <input type="hidden" name="category" value="@currentCategory" />
+                        <input type="hidden" name="search" value="@currentSearch" />
+                        <select name="sort" class="form-select" onchange="this.form.submit()">
+                            <option value="">Newest First</option>
+                            <option value="price_asc" selected="@(currentSort == "price_asc")">Price: Low to High</option>
+                            <option value="price_desc" selected="@(currentSort == "price_desc")">Price: High to Low</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            @if (Model != null && Model.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    @foreach (var p in Model)
+                    {
+                        <div class="col">
+                            <div class="card h-100 border-0 shadow-sm product-card">
+                                <div class="position-relative">
+                                    <img src="~/@p.MainImageUrl" class="card-img-top" alt="@p.ProductName" style="height: 250px; object-fit: cover;">
+                                    @if (p.Price < 50) // Example badge logic
+                                    {
+                                        <span class="badge bg-danger position-absolute top-0 start-0 m-3">Sale</span>
+                                    }
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <small class="text-muted mb-1">@p.Category?.CategoryName</small>
+                                    <h5 class="card-title fw-bold mb-1">@p.ProductName</h5>
+                                    @if (!string.IsNullOrEmpty(p.Brand))
+                                    {
+                                        <small class="text-muted mb-2">@p.Brand</small>
+                                    }
+                                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3">
+                                        <h5 class="text-primary fw-bold mb-0 ml-2">$@p.Price.ToString("N2")</h5>
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.ProductId" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted mb-4"></i>
+                    <h3>No products found</h3>
+                    <p class="text-muted">Try adjusting your search or filter to find what you're looking for.</p>
+                    <a asp-action="Shop" class="btn btn-primary mt-3">Clear Filters</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -62,6 +62,14 @@
                         <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Users" ? "active" : "")" 
                            asp-controller="Admin" asp-action="Users">Users</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Categories" ? "active" : "")" 
+                           asp-controller="Admin" asp-action="Categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "WeeklyBestSellers" ? "active" : "")" 
+                           asp-controller="Admin" asp-action="WeeklyBestSellers">Best Sellers</a>
+                    </li>
                 </ul>
 
                 <ul class="navbar-nav ms-auto gap-3 align-items-center">

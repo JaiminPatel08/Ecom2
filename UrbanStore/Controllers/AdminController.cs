@@ -23,7 +23,44 @@ namespace UrbanStore.Controllers
 
         public async Task<IActionResult> Dashboard()
         {
+            // 1. Get Base Stats from Repository
             var stats = await _repo.GetDashboardStatsAsync();
+
+            // 2. REPORT: Weekly Best Sellers (Sales Based)
+            // Rules: Last 7 days, Confirmed Orders, Active Products Only
+            var sevenDaysAgo = DateTime.UtcNow.Date.AddDays(-7);
+
+            var topSelling = await _context.OrderItems
+                .Include(oi => oi.Order)
+                .Include(oi => oi.Product)
+                .Where(oi => oi.Order.CreatedAt >= sevenDaysAgo 
+                          && oi.Order.OrderStatus == "Confirmed"
+                          && oi.Product.IsActive)
+                .GroupBy(oi => oi.Product.ProductName)
+                .Select(g => new UrbanStore.Models.TopSellingProductViewModel
+                {
+                    ProductName = g.Key,
+                    TotalSold = g.Sum(oi => oi.Quantity)
+                })
+                .OrderByDescending(x => x.TotalSold)
+                .Take(5)
+                .ToListAsync();
+
+            stats.TopSellingProducts = topSelling;
+
+            // 3. REPORT: Category Product Summary
+            // Rules: All Categories (Left Join), Count Total & Active Products
+            var categorySummary = await _context.Categories
+                .Select(c => new UrbanStore.Models.CategoryProductSummaryViewModel
+                {
+                    CategoryName = c.CategoryName,
+                    TotalProducts = _context.Products.Count(p => p.CategoryId == c.CategoryId),
+                    ActiveProducts = _context.Products.Count(p => p.CategoryId == c.CategoryId && p.IsActive)
+                })
+                .ToListAsync();
+
+            stats.CategoryProductSummaries = categorySummary;
+
             return View(stats);
         }
 
@@ -140,6 +177,7 @@ namespace UrbanStore.Controllers
                 product.CategoryId = model.CategoryId;
                 product.Description = model.Description;
                 product.IsActive = model.IsActive;
+                product.UpdatedAt = DateTime.UtcNow;
 
                 // Handle New Images
                 if (model.ImageFiles != null && model.ImageFiles.Count > 0)
@@ -207,7 +245,12 @@ namespace UrbanStore.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
-            var categories = await _repo.GetCategoriesAsync();
+            // FIX 3: Directly query Active categories as requested
+            var categories = await _context.Categories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
             ViewBag.Categories = categories;
             return View(new UrbanStore.Models.AddProductViewModel());
         }
@@ -216,11 +259,19 @@ namespace UrbanStore.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateProduct(UrbanStore.Models.AddProductViewModel model)
         {
+            Console.WriteLine("Create Product POST hit");
+
             if (!ModelState.IsValid)
             {
-                ViewBag.Categories = await _repo.GetCategoriesAsync(); // Keep using repo for read or context? User said context, but this is fine.
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine($"Validation Error: {error.ErrorMessage}");
+                }
+                ViewBag.Categories = await _repo.GetCategoriesAsync(); 
                 return View(model);
             }
+
+            Console.WriteLine($"CategoryId = {model.CategoryId}");
 
             // 🔒 HARD CHECK (DO NOT TRUST UI)
             var category = await _context.Categories
@@ -228,6 +279,7 @@ namespace UrbanStore.Controllers
 
             if (category == null)
             {
+                Console.WriteLine("Invalid or inactive category.");
                 ModelState.AddModelError("", "Invalid or inactive category.");
                 ViewBag.Categories = await _repo.GetCategoriesAsync();
                 return View(model);
@@ -248,6 +300,7 @@ namespace UrbanStore.Controllers
 
             _context.Products.Add(product);
             await _context.SaveChangesAsync();   // 🔥 THIS MUST RUN to get ProductId
+            Console.WriteLine($"Product saved with ID: {product.ProductId}");
 
             // Image Upload Logic
             if (model.ImageFiles != null && model.ImageFiles.Count > 0)
@@ -296,29 +349,27 @@ namespace UrbanStore.Controllers
             // Specifications (Simplified Port)
             if (model.Specifications != null && model.Specifications.Count > 0)
             {
-                 foreach(var spec in model.Specifications)
+                 // Filter empty specifications (Professional Fix)
+                 var validSpecs = model.Specifications
+                    .Where(s => !string.IsNullOrWhiteSpace(s.SpecKey) 
+                             && !string.IsNullOrWhiteSpace(s.SpecValue))
+                    .ToList();
+
+                 foreach(var spec in validSpecs)
                  {
-                     if (!string.IsNullOrWhiteSpace(spec.SpecKey) && !string.IsNullOrWhiteSpace(spec.SpecValue))
-                     {
-                         _context.ProductSpecifications.Add(new UrbanStore.Data.Entities.ProductSpecificationEntity
-                         {
-                             ProductId = product.ProductId,
-                             SpecKey = spec.SpecKey,
-                             SpecValue = spec.SpecValue,
-                             DisplayOrder = 0
-                         });
-                     }
+                      _context.ProductSpecifications.Add(new UrbanStore.Data.Entities.ProductSpecificationEntity
+                      {
+                          ProductId = product.ProductId,
+                          SpecKey = spec.SpecKey,
+                          SpecValue = spec.SpecValue, // Value is guaranteed not null by Where clause
+                          DisplayOrder = 0 // spec.DisplayOrder
+                      });
                  }
                  await _context.SaveChangesAsync();
             }
 
             TempData["Success"] = "Product added successfully";
             return RedirectToAction(nameof(Products)); // 🔥 PRG pattern
-        }
-
-        public IActionResult Orders()
-        {
-            return View();
         }
 
         public async Task<IActionResult> Users()
@@ -345,7 +396,6 @@ namespace UrbanStore.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleUserStatus(int userId, bool isActive)
         {
-            // 1. Prevent Admin from blocking themselves
             if (int.TryParse(Request.Cookies["UserId"], out int currentAdminId))
             {
                 if (currentAdminId == userId)
@@ -355,7 +405,6 @@ namespace UrbanStore.Controllers
                 }
             }
 
-            // 2. Find User
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
             {
@@ -363,80 +412,76 @@ namespace UrbanStore.Controllers
                 return RedirectToAction(nameof(Users));
             }
 
-            // 3. Update Status
             user.IsActive = isActive;
             await _context.SaveChangesAsync();
 
-            // 4. Feedback
             string status = isActive ? "activated" : "blocked";
             TempData["Success"] = $"User {user.Email} has been {status}.";
 
             return RedirectToAction(nameof(Users));
         }
 
-        // STEP 3: View User Orders
         public async Task<IActionResult> UserOrders(int userId)
         {
             var orders = await _context.Orders
                 .Where(o => o.UserId == userId)
+                .Include(o => o.User)
+                .Include(o => o.Address)
                 .OrderByDescending(o => o.CreatedAt)
                 .Select(o => new UrbanStore.Models.AdminUserOrderViewModel
                 {
                     OrderId = o.OrderId,
-                    OrderDate = o.CreatedAt, // Mapped correctly
+                    OrderDate = o.CreatedAt,
                     TotalAmount = o.TotalAmount,
-                    OrderStatus = o.OrderStatus
+                    OrderStatus = o.OrderStatus,
+                    ShippingAddress = o.Address != null ? o.Address.AddressLine : "N/A",
+                    ShippingCity = o.Address != null ? o.Address.City : "N/A"
                 })
                 .ToListAsync();
 
-            ViewBag.UserId = userId; // To assist navigation back or breadcrumbs
-            
-            // Optional: Get User Name for display
+            ViewBag.UserId = userId;
             var user = await _context.Users.FindAsync(userId);
             ViewBag.UserName = user?.FullName ?? "Unknown User";
+            ViewBag.UserEmail = user?.Email;
+            ViewBag.UserPhone = user?.Phone;
 
             return View(orders);
         }
 
-        // STEP 3.2: View Order Details
-        public async Task<IActionResult> OrderDetails(int orderId)
+        public async Task<IActionResult> Orders()
         {
-            // 1. Fetch Order Items
-            var items = await _context.OrderItems
-                .Where(oi => oi.OrderId == orderId)
-                .Include(oi => oi.Product)
-                .Select(oi => new UrbanStore.Models.AdminOrderItemViewModel
+            var orders = await _context.Orders
+                .Include(o => o.User)
+                .Include(o => o.Address) // Include Address
+                .OrderByDescending(o => o.CreatedAt)
+                .Select(o => new UrbanStore.Models.AdminOrderListViewModel
                 {
-                    ProductName = oi.Product.ProductName,
-                    Quantity = oi.Quantity,
-                    Price = oi.Price,
-                    SubTotal = oi.Quantity * oi.Price
+                    OrderId = o.OrderId,
+                    CustomerName = o.User.FullName,
+                    CustomerEmail = o.User.Email,
+                    OrderDate = o.CreatedAt,
+                    TotalAmount = o.TotalAmount,
+                    Status = o.OrderStatus,
+                    // If Address is null (legacy data), handle gracefully
+                    City = o.Address != null ? o.Address.City : "N/A" 
                 })
                 .ToListAsync();
 
-            // 2. Fetch Order Info (for header)
-            var order = await _context.Orders.FindAsync(orderId);
+            return View(orders);
+        }
+
+        public async Task<IActionResult> OrderDetails(int id)
+        {
+            var order = await _context.Orders
+                .Include(o => o.User)
+                .Include(o => o.Address)
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .FirstOrDefaultAsync(o => o.OrderId == id);
+
             if (order == null) return NotFound();
 
-            // 3. Fetch Delivery Address
-            // Logic: Get address for this user where IsDefault = true
-            // In a real app, Order should save Snapshot of Address. 
-            // For this phase, we fetch current default address as per prompt.
-            var addressEntity = await _context.UserAddresses
-                .FirstOrDefaultAsync(a => a.UserId == order.UserId && a.IsDefault);
-
-            var addressModel = addressEntity != null ? new UrbanStore.Models.AdminUserAddressViewModel
-            {
-                AddressLine = addressEntity.AddressLine,
-                City = addressEntity.City,
-                Pincode = addressEntity.Pincode
-            } : null;
-
-            // Pass data to View using ViewBag or a Composite ViewModel
-            ViewBag.Order = order;
-            ViewBag.Address = addressModel;
-
-            return View(items);
+            return View(order); 
         }
         // STEP A2: Categories (Read-Only List)
         public async Task<IActionResult> Categories()
@@ -567,6 +612,128 @@ namespace UrbanStore.Controllers
             TempData["Success"] = $"Category '{category.CategoryName}' has been {status}.";
 
             return RedirectToAction(nameof(Categories));
+        }
+
+        // ==========================================
+        // WEEKLY BEST SELLERS (New Feature)
+        // ==========================================
+
+        public async Task<IActionResult> WeeklyBestSellers()
+        {
+            var list = await _context.WeeklyBestSellers
+                .Include(w => w.Product)
+                .ThenInclude(p => p.Category)
+                .OrderByDescending(w => w.CreatedAt)
+                .Select(w => new UrbanStore.Models.WeeklyBestSellerListViewModel
+                {
+                    WeeklyBestSellerId = w.WeeklyBestSellerId,
+                    ProductName = w.Product.ProductName,
+                    CategoryName = w.Product.Category.CategoryName,
+                    StartDate = w.StartDate,
+                    EndDate = w.EndDate,
+                    IsActive = w.IsActive
+                })
+                .ToListAsync();
+
+            return View(list);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AddWeeklyBestSeller()
+        {
+            var model = new UrbanStore.Models.AddWeeklyBestSellerViewModel();
+            model.AvailableProducts = await GetActiveProductsForDropdown();
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddWeeklyBestSeller(UrbanStore.Models.AddWeeklyBestSellerViewModel model)
+        {
+            if (model.EndDate < model.StartDate)
+            {
+                ModelState.AddModelError("EndDate", "End Date cannot be earlier than Start Date.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                // 1. Check if product is active
+                var product = await _context.Products
+                    .Include(p => p.Category)
+                    .FirstOrDefaultAsync(p => p.ProductId == model.ProductId);
+
+                if (product == null || !product.IsActive || !(product.Category?.IsActive ?? false))
+                {
+                     ModelState.AddModelError("ProductId", "Selected product must be Active and belong to an Active Category.");
+                }
+                else
+                {
+                    // 2. Check for Overlap (Same Product, Overlapping Dates)
+                    // Rule: (StartA <= EndB) and (EndA >= StartB)
+                    bool overlaps = await _context.WeeklyBestSellers
+                        .AnyAsync(w => w.ProductId == model.ProductId 
+                                    && w.IsActive 
+                                    && w.StartDate <= model.EndDate 
+                                    && w.EndDate >= model.StartDate);
+                    
+                    if (overlaps)
+                    {
+                        ModelState.AddModelError("", "This product is already a Best Seller during the selected date range.");
+                    }
+                    else
+                    {
+                        // Save
+                        var entity = new UrbanStore.Data.Entities.WeeklyBestSellerEntity
+                        {
+                            ProductId = model.ProductId,
+                            StartDate = model.StartDate,
+                            EndDate = model.EndDate,
+                            IsActive = true,
+                            CreatedAt = DateTime.UtcNow
+                        };
+
+                        _context.WeeklyBestSellers.Add(entity);
+                        await _context.SaveChangesAsync();
+
+                        TempData["Success"] = "Weekly Best Seller added successfully!";
+                        return RedirectToAction(nameof(WeeklyBestSellers));
+                    }
+                }
+            }
+
+            // Reload Dropdown on Error
+            model.AvailableProducts = await GetActiveProductsForDropdown();
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleWeeklyBestSellerStatus(int id)
+        {
+            var item = await _context.WeeklyBestSellers.FindAsync(id);
+            if (item == null) return NotFound();
+
+            item.IsActive = !item.IsActive;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = item.IsActive ? "Activated" : "Deactivated";
+            return RedirectToAction(nameof(WeeklyBestSellers));
+        }
+
+        private async Task<List<UrbanStore.Models.ProductSelectViewModel>> GetActiveProductsForDropdown()
+        {
+            return await _context.Products
+                .Include(p => p.Category)
+                .Where(p => p.IsActive && p.Category.IsActive)
+                .OrderBy(p => p.ProductName)
+                .Select(p => new UrbanStore.Models.ProductSelectViewModel
+                {
+                     ProductId = p.ProductId,
+                     ProductName = p.ProductName,
+                     CategoryName = p.Category.CategoryName,
+                     Price = p.Price
+                })
+                .ToListAsync();
         }
 
     }

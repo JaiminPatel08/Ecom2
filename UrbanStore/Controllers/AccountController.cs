@@ -144,11 +144,5 @@ namespace UrbanStore.Controllers
     }
 }
 
-/////+++  Learn Asp.net properly - MasterPage, Razor Page/View 
-////+ Make proper Login in database 
-////- SQL database - Management Studio - give name Properly
-////+ In DATABASE show information of Admin and User with proper Date and Time with their email's 
-////+ Admin panel Add Product properly, Add new Category, Upadate-Edit-Delete 6 more query
-////+ In Admin Panel Show User information of cheack out
-//// 
+
 

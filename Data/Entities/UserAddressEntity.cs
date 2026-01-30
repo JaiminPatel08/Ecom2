@@ -12,6 +12,18 @@ namespace UrbanStore.Data.Entities
         public int UserId { get; set; }
 
         [Required]
+        [MaxLength(100)]
+        public string Name { get; set; } = string.Empty; // Added
+
+        [Required]
+        [MaxLength(20)]
+        public string Phone { get; set; } = string.Empty; // Added
+
+        [Required]
+        [MaxLength(100)]
+        public string Email { get; set; } = string.Empty; // Added
+
+        [Required]
         [MaxLength(255)]
         public string AddressLine { get; set; } = string.Empty;
 
@@ -24,6 +36,7 @@ namespace UrbanStore.Data.Entities
         public string Pincode { get; set; } = string.Empty;
 
         public bool IsDefault { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow; // Added
 
         // Navigation
         [ForeignKey("UserId")]

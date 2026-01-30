@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace UrbanStore.Data.Entities
 {
@@ -14,6 +15,10 @@ namespace UrbanStore.Data.Entities
         public string? MainImageUrl { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        
+        [Timestamp]
+        public byte[]? RowVersion { get; set; }
 
         public CategoryEntity? Category { get; set; }
         public ICollection<ProductImageEntity> Images { get; set; } = new List<ProductImageEntity>();

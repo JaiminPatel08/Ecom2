@@ -1,0 +1,56 @@
+@model UrbanStore.Models.AddWeeklyBestSellerViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Weekly Best Seller";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 fw-bold mb-0">Add Best Seller</h2>
+            <a asp-action="WeeklyBestSellers" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <form asp-action="AddWeeklyBestSeller" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProductId" class="form-label fw-bold">Select Product</label>
+                        <select asp-for="ProductId" class="form-select" size="10">
+                            <option value="">-- Choose an Active Product --</option>
+                            @foreach(var p in Model.AvailableProducts)
+                            {
+                                <option value="@p.ProductId">@p.ProductName (@p.CategoryName) - $@p.Price</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger small"></span>
+                        <div class="form-text">Only showing Active products from Active categories.</div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="StartDate" class="form-label fw-bold">Start Date</label>
+                            <input asp-for="StartDate" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EndDate" class="form-label fw-bold">End Date</label>
+                            <input asp-for="EndDate" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Add to Weekly Best Sellers
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

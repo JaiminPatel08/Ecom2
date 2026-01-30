@@ -50,18 +50,19 @@
                     </li>
 @using Newtonsoft.Json
 @using UrbanStore.Models
+@using Microsoft.AspNetCore.Http
 
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="Cart" asp-action="Index">
                             Cart
                             @{
                                 var cartCount = 0;
-                                var cartCookie = Context.Request.Cookies["Cart"];
-                                if (!string.IsNullOrEmpty(cartCookie))
+                                var cartJson = Context.Session.GetString("Cart");
+                                if (!string.IsNullOrEmpty(cartJson))
                                 {
                                     try 
                                     {
-                                        var cartItems = JsonConvert.DeserializeObject<List<CartItem>>(cartCookie);
+                                        var cartItems = JsonConvert.DeserializeObject<List<CartItem>>(cartJson);
                                         if(cartItems != null)
                                         {
                                             cartCount = cartItems.Sum(c => c.Quantity);

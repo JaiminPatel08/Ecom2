@@ -223,6 +223,7 @@ namespace UrbanStore.Data
                 ProductId = p.ProductId,
                 ProductName = p.ProductName,
                 Price = p.Price,
+                Stock = p.Stock,
                 IsActive = p.IsActive,
                 Category = p.Category == null ? null : new Category { CategoryName = p.Category.CategoryName },
                 MainImageUrl = !string.IsNullOrEmpty(p.MainImageUrl) ? p.MainImageUrl 

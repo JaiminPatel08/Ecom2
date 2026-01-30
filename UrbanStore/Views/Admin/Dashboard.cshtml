@@ -86,19 +86,112 @@
 </div>
 
 <div class="row">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white py-3">
                 <h5 class="card-title mb-0 fw-bold">Quick Actions</h5>
             </div>
-            <div class="card-body d-flex gap-3">
-                <a asp-action="CreateProduct" class="btn btn-primary d-flex align-items-center gap-2">
+            <div class="card-body d-grid gap-3">
+                <a asp-action="CreateProduct" class="btn btn-primary d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-plus-lg"></i> Add New Product
                 </a>
-                <a asp-action="Products" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                <a asp-action="Products" class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-list-check"></i> Manage Inventory
+                </a>
+                <a asp-action="WeeklyBestSellers" class="btn btn-outline-dark d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-star"></i> Manage Weekly Best Sellers
                 </a>
             </div>
         </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div class="col-md-6">
+        <!-- Sales Report -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold">Weekly Best Sellers (Sales)</h5>
+                <span class="badge bg-secondary">Last 7 Days</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-3">Product</th>
+                                <th class="text-end pe-3">Units Sold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.TopSellingProducts != null && Model.TopSellingProducts.Any())
+                            {
+                                foreach (var item in Model.TopSellingProducts)
+                                {
+                                    <tr>
+                                        <td class="ps-3">@item.ProductName</td>
+                                        <td class="text-end pe-3 fw-bold">@item.TotalSold</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center py-3 text-muted small">
+                                        No confirmed sales in the last 7 days.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Health Report -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 fw-bold">Category Health</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-3">Category</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Active</th>
+                                <th class="text-end pe-3">Health</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.CategoryProductSummaries != null && Model.CategoryProductSummaries.Any())
+                            {
+                                foreach (var cat in Model.CategoryProductSummaries)
+                                {
+                                    var healthClass = cat.ActiveProducts > 0 ? "text-success" : "text-danger";
+                                    var healthIcon = cat.ActiveProducts > 0 ? "bi-check-circle-fill" : "bi-exclamation-circle-fill";
+                                    <tr>
+                                        <td class="ps-3">@cat.CategoryName</td>
+                                        <td class="text-center">@cat.TotalProducts</td>
+                                        <td class="text-center">@cat.ActiveProducts</td>
+                                        <td class="text-end pe-3 @healthClass">
+                                            <i class="bi @healthIcon"></i>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-3 text-muted small">
+                                        No categories found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

@@ -26,6 +26,9 @@
         border-color: #86b7fe;
         box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
     }
+    .validation-summary-valid {
+        display: none;
+    }
 </style>
 
 <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
@@ -41,6 +44,9 @@
 </div>
 
 <form asp-action="CreateProduct" method="post" enctype="multipart/form-data" id="createProductForm">
+    <!-- Validation Summary (UX Fix) -->
+    <div asp-validation-summary="All" class="alert alert-danger mb-4" role="alert"></div>
+
     <div class="row g-4">
         <!-- LEFT COLUMN: Main Content -->
         <div class="col-lg-8">
